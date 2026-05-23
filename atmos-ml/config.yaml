@@ -1,0 +1,40 @@
+# ============================================================
+# Konfigurasi Project ATMOS - Air Quality Monitoring (ML)
+# Semua parameter penting diatur di sini, bukan hardcode di kode.
+# ============================================================
+
+paths:
+  raw_data: data/raw/sensor_data.csv
+  processed_data: data/processed/clean_data.csv
+  model: models/atmos_classifier.pkl
+  anomaly_model: models/anomaly_detector.pkl
+
+# Fitur yang dipakai model (harus cocok dengan kolom data dari Tim IoT)
+features:
+  - gas_ppm
+  - temperature
+  - humidity
+
+# Kategori AQI sesuai indikator di poster ATMOS
+# (ppm -> AQI dihitung di src/aqi.py, lalu dipetakan ke kategori ini)
+aqi_categories:
+  - { name: "Good",           min: 0,   max: 50,   color: "green" }
+  - { name: "Moderate",       min: 51,  max: 100,  color: "yellow" }
+  - { name: "Unhealthy",      min: 101, max: 150,  color: "orange" }
+  - { name: "Very Unhealthy", min: 151, max: 200,  color: "purple" }
+  - { name: "Hazardous",      min: 201, max: 9999, color: "maroon" }
+
+# Parameter pembuatan data dummy (dipakai sebelum sensor asli siap)
+data_generator:
+  n_days: 14          # berapa hari data disimulasikan
+  freq_min: 10        # interval pembacaan (menit)
+  seed: 42
+
+training:
+  test_size: 0.2
+  random_state: 42
+  n_estimators: 200
+
+anomaly:
+  contamination: 0.03 # perkiraan proporsi data anomali
+  random_state: 42
